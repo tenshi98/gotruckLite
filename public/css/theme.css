@@ -1,0 +1,251 @@
+:root {
+    --bs-blue:#3b7ddd;
+    --bs-indigo:#0a0a0a;
+    --bs-purple:#6f42c1;
+    --bs-pink:#e83e8c;
+    --bs-red:#dc3545;
+    --bs-orange:#fd7e14;
+    --bs-yellow:#fcb92c;
+    --bs-green:#1cbb8c;
+    --bs-teal:#20c997;
+    --bs-cyan:#17a2b8;
+    --bs-white:#fff;
+    --bs-gray:#6c757d;
+    --bs-gray-dark:#343a40;
+    --bs-gray-100:#f8f9fa;
+    --bs-gray-200:#e9ecef;
+    --bs-gray-300:#dee2e6;
+    --bs-gray-400:#ced4da;
+    --bs-gray-500:#adb5bd;
+    --bs-gray-600:#6c757d;
+    --bs-gray-700:#495057;
+    --bs-gray-800:#343a40;
+    --bs-gray-900:#212529;
+    --bs-primary:#3b7ddd;
+    --bs-secondary:#6c757d;
+    --bs-success:#1cbb8c;
+    --bs-info:#17a2b8;
+    --bs-warning:#fcb92c;
+    --bs-danger:#dc3545;
+    --bs-light:#f5f7fb;
+    --bs-dark:#212529;
+    --bs-primary-rgb:59,125,221;
+    --bs-secondary-rgb:108,117,125;
+    --bs-success-rgb:28,187,140;
+    --bs-info-rgb:23,162,184;
+    --bs-warning-rgb:252,185,44;
+    --bs-danger-rgb:220,53,69;
+    --bs-light-rgb:245,247,251;
+    --bs-dark-rgb:33,37,41;
+    --bs-white-rgb:255,255,255;
+    --bs-black-rgb:0,0,0;
+    --bs-body-color-rgb:73,80,87;
+    --bs-body-bg-rgb:245,247,251;
+    --bs-font-sans-serif:"Inter","Helvetica Neue",Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+    --bs-font-monospace:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+    --bs-gradient:linear-gradient(180deg,rgba(255,255,255,0.15),rgba(255,255,255,0));
+    --bs-body-font-family:var(--bs-font-sans-serif);
+    --bs-body-font-size:.875rem;
+    --bs-body-font-weight:400;
+    --bs-body-line-height:1.5;
+    --bs-body-color:#495057;
+    --bs-body-bg:#f5f7fb;
+
+    /*--------------------------------------------------------------
+    # General
+    --------------------------------------------------------------*/
+    --bg-primary: #212529;
+    --bg-secondary: #2b3035;
+    --accent: #0d6efd;
+    --accent-glow: rgba(13, 110, 253, 0.25);
+    --text-primary: #212529;
+    --text-muted: #495057;
+    --link-color: #3b7ddd;
+    --link-color-hover: #2f64b1;
+
+    /*--------------------------------------------------------------
+    # Header
+    --------------------------------------------------------------*/
+    --header-bg: #2F3541;
+    --header-color: #F2F5F9;
+    --header-icon-color: #F2F5F9;
+    --header-text-color: #F2F5F9;
+    --header-menu-bg: #FFFFFF;
+    --header-menu-bg-hover: #ECEFF4;
+    --header-menu-border: #D8DEE9;
+    --header-menu-color: #2E3440;
+    --header-btn-color: #fff;
+    --header-btn-bg: #282D37;
+    --header-btn-border: #21262E;
+    --header-btn-hover-color: #fff;
+    --header-btn-hover-bg: #21262E;
+    --header-btn-hover-border: #21262E;
+    --header-btn-active-color: #fff;
+    --header-btn-active-bg: #21262E;
+    --header-btn-active-border: #21262E;
+
+    /*--------------------------------------------------------------
+    # Menu lateral
+    --------------------------------------------------------------*/
+    --sidebar-scrollbar: #aab7cf;
+    --sidebar-bg: #222e3c;
+    --sidebar-bg-border: #2F3541;
+    --sidebar-bg-border-left: #3b7ddd;
+    --sidebar-color: rgba(233,236,239,.5);
+    --sidebar-color-hover: rgba(233,236,239,.75);
+    --sidebar-color-active: #e9ecef;
+
+    /*--------------------------------------------------------------
+    # Footer
+    --------------------------------------------------------------*/
+    --footer-bg: #ffffff;
+    --footer-color: #1d2630;
+    --footer-link: #88C0D0;
+    --btn-white-color: #ffffff;
+
+    /*--------------------------------------------------------------
+    # Cards
+    --------------------------------------------------------------*/
+    --card-border-color: #81a1c1;
+    --card-header-color: #81a1c1;
+    --card-header-border: #e5e9f0;
+    --card-header-bg: #ffffff;
+    --card-footer-color: #81a1c1;
+    --card-footer-color-title: #5E81AC;
+    --card-footer-color-subtitle: #81a1c1;
+    --card-footer-border: #e5e9f0;
+    --card-footer-bg: #ffffff;
+    --card-title: #5E81AC;
+    --card-subtitle: #3B4552;
+    --card-img-overlay: rgba(255, 255, 255, 0.6);
+
+    /*--------------------------------------------------------------
+    # Botones
+    --------------------------------------------------------------*/
+    /* primary */
+    --btn-primary-color: #ffffff;
+    --btn-primary-bg: #222e3c;
+    --btn-primary-border: #1e2833;
+    --btn-primary-hover-color: #ffffff;
+    --btn-primary-hover-bg: #1e2833;
+    --btn-primary-hover-border: #1e2833;
+    --btn-primary-active-color: #ffffff;
+    --btn-primary-active-bg: #1e2833;
+    --btn-primary-active-border: #1e2833;
+
+    /* secondary */
+    --btn-secondary-color: #ffffff;
+    --btn-secondary-bg: #6c757d;
+    --btn-secondary-border: #565e64;
+    --btn-secondary-hover-color: #ffffff;
+    --btn-secondary-hover-bg: #5c636a;
+    --btn-secondary-hover-border: #565e64;
+    --btn-secondary-active-color: #ffffff;
+    --btn-secondary-active-bg: #565e64;
+    --btn-secondary-active-border: #51585e;
+
+    /* success */
+    --btn-success-color: #ffffff;
+    --btn-success-bg: #1cbb8c;
+    --btn-success-border: #1cbb8c;
+    --btn-success-hover-color: #ffffff;
+    --btn-success-hover-bg: #3ec59d;
+    --btn-success-hover-border: #33c298;
+    --btn-success-active-color: #ffffff;
+    --btn-success-active-bg: #49c9a3;
+    --btn-success-active-border: #33c298;
+
+    /* danger */
+    --btn-danger-color: #ffffff;
+    --btn-danger-bg: #dc3545;
+    --btn-danger-border: #dc3545;
+    --btn-danger-hover-color: #ffffff;
+    --btn-danger-hover-bg: #bb2d3b;
+    --btn-danger-hover-border: #b02a37;
+    --btn-danger-active-color: #ffffff;
+    --btn-danger-active-bg: #b02a37;
+    --btn-danger-active-border: #a52834;
+
+    /* warning */
+    --btn-warning-color: #ffffff;
+    --btn-warning-bg: #fcb92c;
+    --btn-warning-border: #fcb92c;
+    --btn-warning-hover-color: #ffffff;
+    --btn-warning-hover-bg: #fcc44c;
+    --btn-warning-hover-border: #fcc041;
+    --btn-warning-active-color: #ffffff;
+    --btn-warning-active-bg: #fdc756;
+    --btn-warning-active-border: #fcc041;
+
+    /* info */
+    --btn-info-color: #ffffff;
+    --btn-info-bg: #17a2b8;
+    --btn-info-border: #17a2b8;
+    --btn-info-hover-color: #ffffff;
+    --btn-info-hover-bg: #148a9c;
+    --btn-info-hover-border: #128293;
+    --btn-info-active-color: #ffffff;
+    --btn-info-active-bg: #128293;
+    --btn-info-active-border: #117a8a;
+
+    /* light */
+    --btn-light-color: #4C566A;
+    --btn-light-bg: #f5f7fb;
+    --btn-light-border: #f5f7fb;
+    --btn-light-hover-color: #4C566A;
+    --btn-light-hover-bg: #f7f8fc;
+    --btn-light-hover-border: #f6f8fb;
+    --btn-light-active-color: #4C566A;
+    --btn-light-active-bg: #f7f9fc;
+    --btn-light-active-border: #f6f8fb;
+
+    /* dark */
+    --btn-dark-color: #ffffff;
+    --btn-dark-bg: #212529;
+    --btn-dark-border: #212529;
+    --btn-dark-hover-color: #ffffff;
+    --btn-dark-hover-bg: #1c1f23;
+    --btn-dark-hover-border: #1a1e21;
+    --btn-dark-active-color: #ffffff;
+    --btn-dark-active-bg: #1a1e21;
+    --btn-dark-active-border: #191c1f;
+
+    /* link */
+    --btn-link-color: #ffffff;
+    --btn-link-bg: #81a1c1;
+    --btn-link-bg-light: #81a1c1;
+    --btn-link-border: #81a1c1;
+    --btn-link-hover-color: #ffffff;
+    --btn-link-hover-bg: #698bad;
+    --btn-link-hover-border: #698bad;
+    --btn-link-active-color: #ffffff;
+    --btn-link-active-bg: #698bad;
+    --btn-link-active-border: #698bad;
+
+    /* rgba */
+    --btn-primary-rgba: rgba(115, 158, 241, 0.5);
+    --btn-secondary-rgba: rgba(99, 119, 143, 0.5);
+    --btn-success-rgba: rgba(53, 191, 123, 0.5);
+    --btn-danger-rgba: rgba(255, 116, 116, 0.5);
+    --btn-warning-rgba: rgba(220, 152, 61, 0.5);
+    --btn-info-rgba: rgba(5, 182, 194, 0.5);
+    --btn-dark-rgba: rgba(67, 78, 91, 0.5);
+    --btn-light-rgba: rgba(144, 154, 167, 0.5);
+    --btn-link-rgba: rgba(66, 140, 216, 0.5);
+
+    /* disabled */
+    --btn-primary-disabled: #dbd8d8;
+    --btn-secondary-disabled: #dbd8d8;
+    --btn-success-disabled: #dbd8d8;
+    --btn-danger-disabled: #dbd8d8;
+    --btn-warning-disabled: #dbd8d8;
+    --btn-info-disabled: #dbd8d8;
+    --btn-dark-disabled: #dbd8d8;
+    --btn-light-disabled: #dbd8d8;
+    --btn-link-disabled: #dbd8d8;
+
+
+
+
+}
+

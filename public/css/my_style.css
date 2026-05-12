@@ -1,0 +1,110 @@
+
+.login-body {font-family: 'Space Grotesk', sans-serif;color: var(--text-primary);min-height: 100vh;overflow: hidden;display: flex;align-items: center;justify-content: center;}
+
+/* ── Imagen de fondo camión ── */
+.login-body .bg-truck {position: fixed;inset: 0;width: 100%;height: 100%;object-fit: cover;z-index: 0;}
+
+/* ── Mapa animado ── */
+.login-body .bg-map {position: fixed;inset: 0;z-index: 0;animation: gridMove 60s linear infinite;pointer-events: none;opacity: 0.18;}
+.login-body .bg-map canvas {display: block;}
+@keyframes gridMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(-400px, -400px); }
+}
+
+
+/* ── Orbes flotantes ── */
+.login-body .orb {position: fixed;border-radius: 50%;filter: blur(80px);opacity: 0.4;z-index: 0;animation: orbFloat 8s ease-in-out infinite alternate;}
+.login-body .orb-1 {width: 400px;height: 400px;background: linear-gradient(135deg, #ffffff, #caf0f8);top: -100px;right: -100px;animation-delay: 0s;}
+.login-body .orb-2 {width: 300px;height: 300px;background: linear-gradient(135deg, #a8dadc, #457b9d);bottom: -80px;left: -80px;animation-delay: -3s;}
+.login-body .orb-3 {width: 200px;height: 200px;background: linear-gradient(135deg, #ffffff, #90e0ef);top: 50%;left: 50%;transform: translate(-50%, -50%);animation-delay: -5s;}
+@keyframes orbFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(30px, -30px) scale(1.1); }
+}
+
+/* ── Partículas ── */
+.login-body .particles {position: fixed;inset: 0;z-index: 0;pointer-events: none;}
+.login-body .particle {position: absolute;width: 3px;height: 3px;background: rgba(255, 255, 255, 0.8);border-radius: 50%;opacity: 0;animation: particleRise linear infinite;}
+@keyframes particleRise {
+    0% {opacity: 0;transform: translateY(0) scale(0);}
+    10% {opacity: 0.8;transform: scale(1);}
+    90% {opacity: 0.2;}
+    100% {opacity: 0;transform: translateY(-100vh) scale(0.5);}
+}
+
+/* ── Scanline overlay ── */
+.login-body .scanlines {position: fixed;inset: 0;z-index: 1;pointer-events: none;background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255, 255, 255, 0.06) 2px,rgba(255, 255, 255, 0.06) 4px);}
+
+/* ── Tarjeta de login ── */
+.login-body .login-container {position: relative;z-index: 10;width: 100%;max-width: 440px;padding: 1rem;}
+.login-body .login-container .login-card {background: rgba(255, 255, 255, 0.18);border: 1px solid rgba(255, 255, 255, 0.35);border-radius: 20px;padding: 2.5rem 2rem;backdrop-filter: blur(24px);-webkit-backdrop-filter: blur(24px);position: relative;overflow: hidden;box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.3);}
+.login-body .login-container .login-card::before {content: '';position: absolute;top: 0;left: 0;right: 0;height: 3px;background: linear-gradient(90deg, #0d6efd, #6f42c1, #0dcaf0, #0d6efd);background-size: 300% 100%;animation: borderGradient 4s linear infinite;}
+/* ── Logo / Avatar ── */
+.login-body .login-container .login-card .login-avatar {width: 72px;height: 72px;border-radius: 50%;background: linear-gradient(135deg, #0d6efd, #6f42c1);display: flex;align-items: center;justify-content: center;margin: 0 auto 1.5rem auto;position: relative;animation: avatarPulse 3s ease-in-out infinite;box-shadow: 0 4px 20px rgba(13, 110, 253, 0.3);}
+.login-body .login-container .login-card .login-avatar i {font-size: 1.8rem;color: #fff;}
+.login-body .login-container .login-card .login-avatar::after {content: '';position: absolute;inset: -4px;border-radius: 50%;border: 2px solid transparent;background: linear-gradient(135deg, #0d6efd, #6f42c1, #0dcaf0) border-box;-webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);-webkit-mask-composite: xor;mask-composite: exclude;animation: ringRotate 6s linear infinite;}
+/* ── Título ── */
+.login-body .login-container .login-card .login-title {font-family: 'Space Grotesk', sans-serif;font-size: 1.6rem;font-weight: 600;text-align: center;margin-bottom: 0.25rem;color: #FFFFFF;}
+.login-body .login-container .login-card .login-subtitle {text-align: center;color: #FAFAFA;font-size: 0.9rem;margin-bottom: 2rem;}
+/* ── Alert / Toast ── */
+.login-body .login-container .login-card .login-alert {background: rgba(220, 53, 69, 0.12);border: 1px solid rgba(220, 53, 69, 0.25);border-radius: 10px;padding: 0.75rem 1rem;margin-bottom: 1.25rem;display: none;align-items: center;gap: 0.6rem;color: #842029;font-size: 0.85rem;animation: alertSlide 0.3s ease-out;backdrop-filter: blur(8px);-webkit-backdrop-filter: blur(8px);}
+.login-body .login-container .login-card .login-alert.show {display: flex;}
+.login-body .login-container .login-card .login-alert i {color: #dc3545;font-size: 1.1rem;}
+/* ── Formulario ── */
+.loginForm .form-label-custom {font-size: 0.8rem;font-weight: 500;color: #F0F0F0;text-transform: uppercase;letter-spacing: 0.05em;margin-bottom: 0.4rem;}
+.loginForm .input-group-custom {position: relative;margin-bottom: 1.25rem;}
+.loginForm .input-group-custom .input-icon {position: absolute;left: 14px;top: 50%;transform: translateY(-50%);color: rgba(33, 37, 41, 0.5);font-size: 1rem;z-index: 5;transition: color 0.3s ease;pointer-events: none;}
+.loginForm .input-group-custom input {width: 100%;background: rgba(255, 255, 255, 1);border: 1px solid rgba(255, 255, 255, 0.4);border-radius: 12px;padding: 0.75rem 0.9rem 0.75rem 2.8rem;color: #212529;font-family: 'Space Grotesk', sans-serif;font-size: 0.95rem;transition: all 0.3s ease;outline: none;}
+.loginForm .input-group-custom input::placeholder {color: rgba(33, 37, 41, 0.4);}
+.loginForm .input-group-custom input:focus {border-color: #0d6efd;box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);background: rgba(255, 255, 255, 0.8);}
+.loginForm .input-group-custom input:focus + .input-icon,
+.loginForm .input-group-custom input:focus ~ .input-icon {color: #0d6efd;}
+.loginForm .input-group-custom:focus-within .input-icon {color: #0d6efd;}
+/* ── Toggle password ── */
+.loginForm .input-group-custom .toggle-password {position: absolute;right: 14px;top: 50%;transform: translateY(-50%);background: none;border: none;color: rgba(33, 37, 41, 0.45);font-size: 1rem;cursor: pointer;z-index: 5;transition: color 0.3s ease;padding: 0;}
+.loginForm .input-group-custom .toggle-password:hover {color: #0d6efd;}
+/* ── Botón principal ── */
+.loginForm .btn-login {width: 100%;padding: 0.8rem;border: none;border-radius: 12px;background: linear-gradient(135deg, #0d6efd, #6f42c1);color: #fff;font-family: 'Space Grotesk', sans-serif;font-weight: 600;font-size: 1rem;cursor: pointer;transition: all 0.3s ease;position: relative;overflow: hidden;display: flex;align-items: center;justify-content: center;gap: 0.5rem;}
+.loginForm .btn-login::before {content: '';position: absolute;inset: 0;background: linear-gradient(135deg, #6f42c1, #0d6efd);opacity: 0;transition: opacity 0.3s ease;}
+.loginForm .loginForm .btn-login:hover {transform: translateY(-2px);box-shadow: 0 8px 30px rgba(13, 110, 253, 0.35);}
+.loginForm .btn-login:hover::before {opacity: 1;}
+.loginForm .btn-login:active {transform: translateY(0);}
+.loginForm .btn-login span,
+.loginForm .btn-login i {position: relative;z-index: 1;}
+/* ── Spinner dentro del botón ── */
+.loginForm .btn-login .spinner-border {width: 1.2rem;height: 1.2rem;border-width: 2px;display: none;position: relative;z-index: 1;}
+.loginForm .btn-login.loading .spinner-border {display: inline-block;}
+.loginForm .btn-login.loading .btn-text {display: none;}
+
+
+@keyframes borderGradient {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+@keyframes avatarPulse {
+    0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
+    50% { box-shadow: 0 0 40px var(--accent-glow); }
+}
+@keyframes ringRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+@keyframes alertSlide {
+    from {opacity: 0;transform: translateY(-8px);}
+    to {opacity: 1;transform: translateY(0);}
+}
+
+
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 2rem 1.25rem;
+        border-radius: 16px;
+    }
+
+    .login-title {
+        font-size: 1.4rem;
+    }
+}
