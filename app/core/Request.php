@@ -46,16 +46,16 @@ class Request {
 
         // Obtener la URI normalizada (solo la ruta, sin parámetros)
         $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        
+
         // Eliminar el path base si el proyecto no está en la raíz del servidor
         // Ej: si está en /gotruckLite/public, la URI base de /gotruckLite/public/login se convertirá en /login
         $scriptName = dirname($_SERVER['SCRIPT_NAME']);
         $scriptName = rtrim(str_replace('\\', '/', $scriptName), '/');
-        
+
         if ($scriptName !== '' && strpos($uri, $scriptName) === 0) {
             $uri = substr($uri, strlen($scriptName));
         }
-        
+
         // Asegurar que siempre inicie con '/' y manejar caso vacío
         if ($uri === '') {
             $uri = '/';

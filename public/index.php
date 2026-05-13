@@ -19,7 +19,7 @@ ini_set('display_errors', 0); // Ocultar errores puros en producción
 
 set_exception_handler(function($exception) {
     // Loguear el error real de forma segura (invisible al cliente)
-    $logFile = __DIR__ . '/../security/error.log';
+    $logFile      = __DIR__ . '/../security/error.log';
     $errorMessage = "[" . date('Y-m-d H:i:s') . "] " . $exception->getMessage() . " en " . $exception->getFile() . ":" . $exception->getLine() . PHP_EOL;
     @file_put_contents($logFile, $errorMessage, FILE_APPEND);
 

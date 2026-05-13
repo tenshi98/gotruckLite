@@ -20,5 +20,4 @@ class principalController extends BaseController {
         $this->showVista(1, __DIR__ . '/../views/principal-main-view.php', $arrData);
     }
 
-    
 }

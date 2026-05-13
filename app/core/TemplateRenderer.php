@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Clase TemplateRenderer
  * * Gestiona la carga de archivos de plantilla, la asignación de variables
@@ -7,6 +6,7 @@
  * de búferes de salida.
  */
 class TemplateRenderer{
+
     /** @var array Rutas de los archivos de plantilla a procesar */
     private $templatePaths = [];
     /** @var array Almacén de datos para ser extraídos en la plantilla */

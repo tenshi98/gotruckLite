@@ -19,6 +19,8 @@ $routes = [
  * a un controlador y una acción específica.
  */
 function addRoute($method, $pattern, $controller, $action, $middlewares = []) {
+
+    // Variables globales
     global $routes;
 
     // Normaliza el método HTTP
@@ -53,6 +55,8 @@ function addRoute($method, $pattern, $controller, $action, $middlewares = []) {
  * @param int $code Código HTTP.
  */
 function renderError(Request $request, $dbpush, $message, $code) {
+
+    // Variables globales
     $uri = $request->getUri();
 
     // Si la ruta comienza con /api/, enviamos error JSON
@@ -108,6 +112,8 @@ function renderError(Request $request, $dbpush, $message, $code) {
  * @throws RuntimeException Si el controlador o método no existe.
  */
 function dispatch(Request $request, $dbpush = null) {
+
+    // Variables globales
     global $routes;
 
     // Obtener datos de la request

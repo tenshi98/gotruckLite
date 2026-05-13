@@ -23,8 +23,8 @@ class Configs {
     'CompanyName'     => 'coreEngine',               //Nombre de la compañia
     'CompanyEmail'    => 'coreEngine@coreEngine.cl', //Email de la compañia
     'CompanyCredits'  => '',                         //Creditos
-    'PageAuthor'   => '',
-    'PageKeywords' => '',
+    'PageAuthor'      => '',
+    'PageKeywords'    => '',
     'URL'             => 'http://localhost/gotruckLite/public',      //URL
   ];
 

@@ -11,14 +11,12 @@ class QueryBuilder{
 	/*******************************************************************************************************************/
 	/******************************************************************************/
 	//Definiciones
-	private $FileManager;
 	private $Codification;
 	private $CommonData;
 
 	/******************************************************************************/
 	//Instancias
 	public function __construct() {
-		$this->FileManager  = new FileManager();
 		$this->Codification = new FunctionsSecurityCodification();
 		$this->CommonData   = new FunctionsCommonData();
 	}
@@ -343,13 +341,6 @@ class QueryBuilder{
         // Descompone la cadena de nombres de columnas en un arreglo indexado
         $arrData = $this->CommonData->parseDataCommas($query['data']);
 
-        /*************** Archivos   ***************/
-        // Gestiona la lógica de carga física de archivos y obtiene los nombres de columnas y valores para el SQL
-        $fileProc      = $this->processFiles($query, 'insert');
-        if ($fileProc['success'] === false) {return $fileProc['error'];}
-        $DatosNombres  = $fileProc['nombres'];
-        $DatosArchivos = $fileProc['archivos'];
-
         /*************** Codificacion  ***************/
         // Aplica algoritmos de cifrado o hashing a los campos especificados en 'encode'
         $Post = $this->encodeFormData($query);
@@ -373,7 +364,7 @@ class QueryBuilder{
 
         /*************** Generacion Query ***************/
         // Ensambla la sentencia INSERT final incluyendo los fragmentos de archivos procesados
-        $ActionSQL = 'INSERT INTO '.$query['table'].' ('.$DataColumn.$DatosNombres.') VALUES ('.$DataValue.$DatosArchivos.')';
+        $ActionSQL = 'INSERT INTO '.$query['table'].' ('.$DataColumn.') VALUES ('.$DataValue.')';
 
         /*************** Ejecutar   ***************/
         // Retorna el texto de la consulta si se activó el modo de visualización
@@ -460,13 +451,6 @@ class QueryBuilder{
         $arrData  = $this->CommonData->parseDataCommas($query['data']);
         $arrWhere = $this->CommonData->parseDataCommas($query['where']);
 
-        /*************** Archivos   ***************/
-        // Procesa la actualización de archivos (reemplazo o carga nueva)
-        $fileProc  = $this->processFiles($query, 'update');
-        if ($fileProc['success'] === false) {return $fileProc['error'];}
-        // Fragmento SQL generado para la sección SET relacionado con archivos
-        $FilesData = $fileProc['update'];
-
         /*************** Codificacion  ***************/
         // Ejecuta la transformación/encriptación de los campos definidos
         $Post = $this->encodeFormData($query);
@@ -495,7 +479,7 @@ class QueryBuilder{
 
         /*************** Generacion Query ***************/
         // Ensambla la sentencia UPDATE completa
-        $ActionSQL = 'UPDATE '.$query['table'].' SET '.$DataColumn.$FilesData.' WHERE '.$DataWhere;
+        $ActionSQL = 'UPDATE '.$query['table'].' SET '.$DataColumn.' WHERE '.$DataWhere;
 
         /*************** Ejecutar   ***************/
         // Retorna el SQL generado si se solicita el modo de depuración
@@ -588,9 +572,6 @@ class QueryBuilder{
             // Recupera la fila con la información de los archivos
             $result = $this->queryRow($queryRow, $DBConn);
 
-            // Invoca al gestor de archivos para borrar los recursos del almacenamiento físico
-            $delFile  = $this->FileManager->deleteFilesMassive($query['files'], $query['SubCarpeta'], $result);
-            if ($delFile !== true) {return $delFile;}
         }
 
         /*************** Generacion Datos ***************/
@@ -682,400 +663,6 @@ class QueryBuilder{
         }
 
     }
-
-    /******************************************************************************/
-    /**
-     * Elimina archivos físicos y limpia sus referencias en el registro de la base de datos.
-     * * A diferencia de queryDelete, este método no elimina el registro completo de la tabla,
-     * sino que borra los archivos del servidor y actualiza las columnas correspondientes
-     * del registro a un valor vacío (''). Utiliza FileManager para la eliminación física
-     * y ejecuta una sentencia UPDATE para reflejar los cambios en la BD.
-     *
-     * @param array $query Configuración de la operación (files, table, where, SubCarpeta, Post).
-     * @param mixed $DBConn Instancia de conexión a la base de datos.
-     * @return bool|string Retorna true si la operación es exitosa o un mensaje de error en caso de fallo.
-     */
-    public function delFiles(array $query, $DBConn){
-        /*
-        *=================================================    Modo de uso  =================================================
-        *
-        * //Formato de la query
-        * $query = [
-        *   'files'       => 'Direccion_img',    -> Nombre del archivo dentro de la base de datos
-        *   'table'       => 'usuarios_listado', -> Tabla donde esta el dato
-        *   'where'       => 'idUsuario',        -> Dato del where, es validado con los datos $_POST
-        *   'SubCarpeta'  => '',                 -> Si el archivo esta dentro de una subcarpeta
-        *   'Post'        => $_POST              -> Datos $_POST
-        * ];
-        *
-        * //ejecucion
-        * $qbuilder->delFiles($query, $DBConn);
-        *
-        *===================================================================================================================
-        */
-
-        /*************** Validaciones ***************/
-        // Valida la existencia de los parámetros críticos para identificar columnas y tablas
-        if(!isset($query['files']) || $query['files']==''){ return 'Query Error: No hay datos en $files'; }
-        if(!isset($query['table']) || $query['table']==''){ return 'Query Error: No hay datos en $table'; }
-        if(!isset($query['where']) || $query['where']==''){ return 'Query Error: No hay datos en $where'; }
-
-        // Verifica que los campos definidos en el 'where' estén presentes en el arreglo 'Post'
-        $dataVal  = $this->validateRequired($query['where'], $query['Post']);
-        if ($dataVal !== true) {return $dataVal;}
-
-        /*************** Datos    ***************/
-        // Convierte las cadenas de texto separadas por comas en arreglos indexados
-        $arrWhere   = $this->CommonData->parseDataCommas($query['where']);
-        $arrFiles   = $this->CommonData->parseDataCommas($query['files']);
-
-        /*************** Generacion Datos ***************/
-        $matrixData  = [];
-        $matrixWhere = [];
-
-        // Itera sobre los nombres de archivos para proceder con la eliminación física
-        foreach ($arrFiles as $file) {
-            // Verifica que el valor del archivo (ruta/nombre) exista en el Post
-            if (!empty($query['Post'][$file])) {
-                /******************************************/
-                // Solicita al gestor de archivos la eliminación del recurso en el disco
-                $delFile  = $this->FileManager->deleteFile($query['Post'][$file], $query['SubCarpeta']);
-                /******************************************/
-
-                // Si el archivo se borró correctamente, prepara la columna para ser limpiada en la BD
-                if($delFile === true){
-                    $matrixData[] = $file." = ''";
-                }else{
-                    // Si falla la eliminación física, interrumpe el proceso y retorna el error
-                    return $delFile;
-                }
-            }
-        }
-
-        // Construye la cláusula WHERE basándose en los identificadores proporcionados
-        foreach ($arrWhere as $where) {
-            if (!empty($query['Post'][$where])) {
-                // Sanitiza los datos del filtro para la consulta SQL
-                $matrixWhere[] = $where." = '".$this->clearData($query['Post'][$where])."'";
-            }
-        }
-
-        // Formatea los elementos de los arreglos en cadenas SQL válidas
-        $DataColumn = $matrixData ? implode(', ', $matrixData) : '';
-        $DataWhere  = $matrixWhere ? implode(' AND ', $matrixWhere) : '';
-
-        /*************** Generacion Query ***************/
-        // Crea la sentencia UPDATE para establecer las columnas de archivos como cadenas vacías
-        $ActionSQL = 'UPDATE '.$query['table'].' SET '.$DataColumn.' WHERE '.$DataWhere;
-
-        /*************** Ejecutar   ***************/
-        // Ejecuta la actualización en el servidor de base de datos
-        try {
-            $this->queryExecute($ActionSQL, $DBConn);
-        } catch (Exception $e) {
-            // Registra cualquier fallo en la ejecución de la consulta
-            return $this->logError($ActionSQL, $e);
-        }
-
-        /******************************************/
-        // Indica la finalización exitosa de la limpieza de archivos y registros
-        return true;
-
-    }
-
-    /******************************************************************************/
-    /******************************************************************************/
-    /**
-     * Crea una nueva tabla en la base de datos utilizando el motor InnoDB.
-     * * Este método construye una sentencia SQL 'CREATE TABLE' con una configuración
-     * predefinida que incluye el uso de índices BTREE para la clave primaria,
-     * cotejamiento latin1 y formato de fila dinámico.
-     *
-     * @param array $query Configuración de la tabla (table, data, primaryKey, comentario).
-     * @param mixed $DBConn Instancia de conexión a la base de datos.
-     * @param bool $showQuery Si es true, retorna la sentencia SQL sin ejecutarla.
-     * @return mixed Resultado de la ejecución o mensaje de error en caso de fallo.
-     */
-    public function queryCreateTable(array $query, $DBConn, bool $showQuery = false){
-        /*
-        *=================================================    Modo de uso  =================================================
-        *
-        * //Formato de la query
-        * $query = [
-        * 'table'      => 'usuarios_listado',                                    -> Tabla donde se ejecuta la consulta
-        * 'data'       => '`idCorreosCat` int UNSIGNED NOT NULL AUTO_INCREMENT', -> Datos a crear
-        * 'primaryKey' => 'idusuario',                                           -> Clave Primaria
-        * 'comentario' => 'fija',                                                -> Comentario de la tabla
-        * ];
-        *
-        * //ejecucion
-        * $qbuilder->queryCreateTable($query, $DBConn);
-        *
-        *===================================================================================================================
-        */
-
-        /*************** Validaciones ***************/
-        // Valida que el nombre de la tabla esté presente
-        if(!isset($query['table']) || $query['table']==''){           return 'Query Error: No hay datos en $table'; }
-        // Valida que se hayan definido las columnas y tipos de datos
-        if(!isset($query['data']) || $query['data']==''){             return 'Query Error: No hay datos en $data'; }
-        // Valida la definición de la clave primaria obligatoria
-        if(!isset($query['primaryKey']) || $query['primaryKey']==''){ return 'Query Error: No hay datos en $primaryKey'; }
-
-        /*************** Generacion Query ***************/
-        // Construcción de la sentencia DDL (Data Definition Language) con parámetros fijos de motor y codificación
-        $ActionSQL = 'CREATE TABLE `'.$query['table'].'` ('.$query['data'].', PRIMARY KEY (`'.$query['primaryKey'].'`) USING BTREE) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci COMMENT = \''.$query['comentario'].'\' ROW_FORMAT = DYNAMIC;';
-
-        /*************** Ejecutar   ***************/
-        // Retorna el string de la consulta si se solicita previsualización
-        if ($showQuery) {
-            return $ActionSQL;
-        }
-
-        // Intento de creación de la tabla
-        try {
-            // Ejecuta la sentencia a través del driver de conexión
-            $result = $this->queryExecute($ActionSQL, $DBConn);
-            // Retorna el resultado de la operación
-            return $result;
-        } catch (Exception $e) {
-            // Registra el error técnico y el SQL fallido en el log
-            return $this->logError($ActionSQL, $e);
-        }
-
-    }
-
-    /******************************************************************************/
-    /**
-     * Elimina de forma permanente una tabla de la base de datos.
-     * * Este método construye y ejecuta una sentencia SQL 'DROP TABLE'. Utiliza la
-     * cláusula 'IF EXISTS' para prevenir errores en la ejecución en caso de que
-     * la tabla no se encuentre en el esquema actual.
-     *
-     * @param array $query Arreglo asociativo que debe contener la clave 'table'.
-     * @param mixed $DBConn Recurso o instancia de conexión a la base de datos.
-     * @param bool $showQuery Si es true, retorna la sentencia SQL sin ejecutarla.
-     * @return mixed Resultado de la ejecución (vía queryExecute) o mensaje de error.
-     */
-    public function queryDropTable(array $query, $DBConn, bool $showQuery = false){
-        /*
-        *=================================================    Modo de uso  =================================================
-        *
-        * //Formato de la query
-        * $query = [
-        *   'table' => 'usuarios_listado', -> Tabla donde se ejecuta la consulta
-        * ];
-        *
-        * //ejecucion
-        * $qbuilder->queryDropTable($query, $DBConn);
-        *
-        *===================================================================================================================
-        */
-
-        /*************** Validaciones ***************/
-        // Verifica que el nombre de la tabla objetivo haya sido proporcionado
-        if(!isset($query['table']) || $query['table']==''){ return 'Query Error: No hay datos en $table'; }
-
-        /*************** Generacion Query ***************/
-        // Construye la sentencia DDL. Se incluyen backticks para proteger nombres de tabla con caracteres especiales o reservados
-        $ActionSQL = 'DROP TABLE IF EXISTS `'.$query['table'].'`;';
-
-        /*************** Ejecutar   ***************/
-        // Retorna la cadena de la consulta si se solicita el modo de previsualización
-        if ($showQuery) {
-            return $ActionSQL;
-        }
-
-        // Intento de ejecución de la eliminación de la estructura
-        try {
-            // Ejecuta la sentencia mediante el método central de ejecución
-            $result = $this->queryExecute($ActionSQL, $DBConn);
-            // Retorna el resultado obtenido del driver de base de datos
-            return $result;
-        } catch (Exception $e) {
-            // Captura excepciones y registra el fallo junto con la consulta SQL
-            return $this->logError($ActionSQL, $e);
-        }
-
-    }
-
-
-    /******************************************************************************/
-    /******************************************************************************/
-    /**
-     * Crea una nueva base de datos en el servidor de base de datos especificado.
-     * * Este método establece una conexión inicial al servidor (sin seleccionar una base
-     * de datos específica) para ejecutar la sentencia DDL 'CREATE DATABASE'. Incluye
-     * validaciones de seguridad para el nombre de la base de datos, configuración de
-     * charset/collation por defecto y un manejo detallado de excepciones de PDO.
-     *
-     * @param array $query Configuración de la base de datos (dbName, charset, collation).
-     * @param array $DBConn Credenciales y parámetros de conexión al servidor (HOSTNAME, USERNAME, PASSWORD, PORT, CHARSET).
-     * @param bool $showQuery Si es true, retorna la sentencia SQL sin ejecutarla.
-     * @return bool|string Retorna true si se creó exitosamente o un mensaje de error descriptivo.
-     */
-    public function createDatabase(array $query, array $DBConn, bool $showQuery = false){
-        /*
-        *=================================================    Modo de uso  =================================================
-        *
-        * //Formato de la query
-        * $query = [
-        * 'dbName'    => 'Nombre_db',          -> Nombre de la base de datos
-        * 'charset'   => 'utf8mb4',            -> Charset (opcional)
-        * 'collation' => 'utf8mb4_unicode_ci', -> Collation (opcional)
-        * ];
-        *
-        * //ejecucion
-        * $qbuilder->createDatabase($query, $DBConn);
-        *
-        *===================================================================================================================
-        */
-
-        /*************** Validaciones ***************/
-        // Valida que el nombre de la base de datos no sea nulo o vacío
-        if(!isset($query['dbName']) || $query['dbName']==''){          return 'Query Error: No hay datos en $dbName'; }
-        // Aplica una expresión regular para restringir el nombre a caracteres alfanuméricos y guiones bajos (3-64 caracteres)
-        if (!preg_match('/^[A-Za-z0-9_]{3,64}$/', $query['dbName'])) { return 'Query Error: Nombre de base de datos inválido'; }
-
-        // Configura valores predeterminados para la codificación si no se proporcionan
-        $charset      = $query['charset'] ?? 'utf8mb4';
-        $collation    = $query['collation'] ?? 'utf8mb4_unicode_ci';
-
-        // Mapea las variables de conexión del servidor desde el arreglo $DBConn
-        $BD_host      = $DBConn['HOSTNAME'];
-        $BD_username  = $DBConn['USERNAME'];
-        $BD_password  = $DBConn['PASSWORD'];
-        $BD_port      = $DBConn['PORT'] ?? 3306;
-        $BD_charset   = $DBConn['CHARSET'] ?? 'utf8mb4';
-
-        /*************** Ejecutar   ***************/
-        try {
-
-            /*************** Conexión al servidor ***************/
-            // Inicia una conexión genérica al host (sin dbname) para permitir la creación de un nuevo esquema
-            $NewDBConn = new DB\SQL(
-                'mysql:host='.$BD_host.';port='.$BD_port.';charset='.$BD_charset,
-                $BD_username,
-                $BD_password,
-                array(\PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8;')
-            );
-
-            /*************** Generacion Query ***************/
-            // Prepara la sentencia SQL formateando el nombre, charset y collation de forma segura
-            $ActionSQL = sprintf(
-                "CREATE DATABASE `%s` CHARACTER SET %s COLLATE %s",
-                $query['dbName'],
-                $charset,
-                $collation
-            );
-
-            /*************** Ejecutar   ***************/
-            // Retorna la cadena de la consulta si se solicita el modo de previsualización
-            if ($showQuery) {
-                return $ActionSQL;
-            }
-
-            // Ejecución interna de la sentencia SQL
-            try {
-                $this->queryExecute($ActionSQL, $NewDBConn);
-                // Retorno exitoso tras la creación
-                return true;
-            }  catch (PDOException $e) {
-                // Registra el error si la ejecución falla tras establecer la conexión
-                return $this->logError($ActionSQL, $e);
-            }
-
-        } catch (\PDOException $e) {
-            // Bloque de captura para errores específicos de conexión o permisos de nivel superior
-            $message = $e->getMessage();
-
-            // Evalúa códigos de error estándar de MySQL (1044: Acceso denegado, 1045: Usuario/Pass inválido)
-            if (str_contains($message, '1044') || str_contains($message, '1045')) {
-                return 'Query Error: El usuario no tiene permisos para crear bases de datos';
-            }
-
-            // Evalúa código de error 1007: La base de datos ya existe
-            if (str_contains($message, '1007')) {
-                return 'Query Error: La base de datos ya existe';
-            }
-
-            // Retorna el mensaje de error genérico si no coincide con los casos anteriores
-            return 'Query Error: '.$message;
-        }
-
-    }
-
-    /******************************************************************************/
-    /**
-     * Procesa y ejecuta el contenido de un archivo SQL externo en la base de datos.
-     * * Este método lee un archivo físico, elimina comentarios de tipo línea (-- ) y de bloque (/* *\/),
-     * fragmenta el contenido en sentencias individuales utilizando el punto y coma (;) como
-     * delimitador y ejecuta cada instrucción de forma secuencial.
-     *
-     * @param string $filepath Ruta física completa hacia el archivo .sql.
-     * @param mixed $DBConn Instancia de conexión a la base de datos.
-     * @return bool|string Retorna true si todas las consultas se ejecutaron con éxito o un mensaje de error.
-     * @throws Exception Si el archivo no es accesible o la sintaxis SQL es inválida.
-     */
-    public function executeFile(string $filepath, $DBConn){
-        /*
-        *=================================================    Modo de uso  =================================================
-        *
-        * //ejecucion
-        * $qbuilder->executeFile($filepath, $DBConn);
-        *
-        *===================================================================================================================
-        */
-
-        /*************** Validaciones ***************/
-        // Verifica que se haya proporcionado una ruta de archivo
-        if(!isset($filepath) || $filepath==''){ return 'Query Error: No hay datos en $filepath'; }
-
-        // Inicializa la utilidad de validación para comprobar la integridad de la ruta
-        $DataSQL = new FunctionsDataSQL();
-        $result  = $DataSQL->validatePathFile($filepath);
-
-        // Valida la existencia física del archivo antes de intentar leerlo
-        if($result['success']===false){ return 'Query Error: Archivo SQL no encontrado:'.$filepath; }
-
-        /*************** Ejecutar   ***************/
-        try {
-            // Carga el contenido completo del archivo SQL en una cadena de texto
-            $sql = file_get_contents($filepath);
-
-            /*************** Limpieza de SQL ***************/
-            // Elimina comentarios de una sola línea (estilo --) mediante expresiones regulares
-            $sql = preg_replace('/--.*$/m', '', $sql);
-            // Elimina comentarios multilínea o de bloque (estilo /* */)
-            $sql = preg_replace('/\/\*.*?\*\//s', '', $sql);
-
-            /*************** Segmentación ***************/
-            // Divide el script en un arreglo de consultas individuales usando el punto y coma como separador
-            // Se limpian espacios en blanco y se filtran elementos vacíos del arreglo resultante
-            $queries = array_filter(
-                array_map('trim', explode(';', $sql)),
-                function ($query) {
-                    return !empty($query);
-                }
-            );
-
-            /*************** Procesamiento ***************/
-            // Itera sobre el conjunto de consultas validadas
-            foreach ($queries as $query) {
-                // Ejecuta cada instrucción de forma independiente a través del método central queryExecute
-                if (!empty(trim($query))) {
-                    $this->queryExecute($query, $DBConn);
-                }
-            }
-
-            // Retorna true indicando que el script finalizó sin errores críticos
-            return true;
-        } catch (PDOException $e) {
-            // En caso de fallo en alguna consulta, registra el error referenciando la ruta del archivo
-            return $this->logError($filepath, $e);
-        }
-    }
-
 
     /*******************************************************************************************************************/
 	/*                                                                                                                 */
@@ -1375,74 +962,6 @@ class QueryBuilder{
     }
     /******************************************************************************/
     /**
-     * Centraliza la lógica de validación y carga de archivos para las operaciones de base de datos.
-     * * Este método actúa como un puente entre el Query Builder y el FileManager.
-     * Detecta si los archivos se envían mediante el arreglo global $_FILES o como
-     * cadenas Base64 en el $_POST, gestionando las diferencias sintácticas entre
-     * una inserción (INSERT) y una actualización (UPDATE).
-     *
-     * @param array $query Configuración que contiene la definición de 'files' y el 'Post'.
-     * @param string $action Define el contexto de la operación: 'insert' o 'update'.
-     * @return array Arreglo con el estado del proceso y los fragmentos SQL generados (nombres, archivos o update).
-     */
-    private function processFiles($query, $action = 'insert') {
-
-        /*************** Inicialización ***************/
-        // Estructura de retorno por defecto (caso donde no hay archivos que procesar)
-        $result = ['success' => true, 'nombres' => '', 'archivos' => '', 'update' => ''];
-
-        // Si no se definieron archivos en la configuración, termina el proceso prematuramente
-        if (empty($query['files'])) {return $result;}
-
-        /*************** Detección de Archivos ***************/
-        // Cuenta cuántos de los identificadores de archivo definidos están presentes en el Post (útil para Base64)
-        $CountFileExist = array_reduce(
-            $query['files'],
-            function($count, $archivo) use ($query) {
-                return $count + (!empty($query['Post'][$archivo['Identificador']]) ? 1 : 0);
-            },
-            0
-        );
-
-        // Solo procede si hay archivos en el buffer de subida de PHP ($_FILES) o datos de archivo en el Post
-        if (!empty($_FILES) || $CountFileExist != 0) {
-            $isUpdate = ($action === 'update');
-
-            /*************** Validación Física ***************/
-            // Llama al FileManager para verificar tipos permitidos, pesos máximos y existencia
-            $dataFiles = $isUpdate
-                ? $this->FileManager->validateFiles($_FILES, $query['files'], $query['Post'])
-                : $this->FileManager->validateFiles($_FILES, $query['files']);
-
-            // Si la validación falla, retorna el error para detener la operación principal (Insert/Update)
-            if ($dataFiles['success'] !== true) {
-                $result['success'] = $dataFiles['success'];
-                $result['error']   = $dataFiles['message'];
-                return $result;
-            }
-
-            /*************** Carga (Upload) ***************/
-            // Ejecuta el movimiento de archivos al servidor y genera los fragmentos de SQL
-            $newFileName = $isUpdate
-                ? $this->FileManager->uploadFile($_FILES, $query['files'], $query['Post'])
-                : $this->FileManager->uploadFile($_FILES, $query['files']);
-
-            /*************** Formateo de Resultados ***************/
-            // Distribuye los fragmentos SQL según el tipo de consulta
-            if ($action === 'insert') {
-                // Genera: , columna1, columna2  y  , 'ruta1', 'ruta2'
-                $result['nombres']  = $newFileName['Nombres'];
-                $result['archivos'] = $newFileName['Archivos'];
-            } else {
-                // Genera: , columna1 = 'ruta1', columna2 = 'ruta2'
-                $result['update'] = $newFileName['Update'];
-            }
-        }
-        // Se retorna respuesta
-        return $result;
-    }
-    /******************************************************************************/
-    /**
      * Aplica algoritmos de cifrado a campos específicos del formulario antes de su almacenamiento.
      * * Este método actúa como una capa de seguridad intermedia que protege datos sensibles
      * (como contraseñas o folios) transformándolos en cadenas cifradas mediante una clave
@@ -1487,7 +1006,7 @@ class QueryBuilder{
                     $query['Post'][$data] = $this->Codification->encryptDecrypt(
                         'encrypt',
                         $query['Post'][$data],
-                        ConfigToken::ENCODE_KEYS["KEY_1"]
+                        'MiTokenPersonal'
                     );
                 }
             }

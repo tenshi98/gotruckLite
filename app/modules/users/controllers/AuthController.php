@@ -18,7 +18,6 @@
  * @package App\Controllers
  */
 
-
 class AuthController extends BaseController {
 
     /**

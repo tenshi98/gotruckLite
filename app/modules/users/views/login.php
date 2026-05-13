@@ -65,8 +65,6 @@
     </div>
 </div>
 
-
-
 <script>
     // ── Generar mapa de calles procedural ──
     function drawMap() {

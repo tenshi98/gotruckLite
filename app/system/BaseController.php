@@ -94,6 +94,5 @@ abstract class BaseController {
         // Renderizar y mostrar el contenido
         echo $template->render();
 
-
     }
 }

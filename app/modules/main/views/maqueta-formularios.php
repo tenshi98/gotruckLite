@@ -1,36 +1,33 @@
 <div class="mb-3">
-						<h1 class="h3 d-inline align-middle">Forms</h1>
-						<a class="badge bg-dark text-white ms-2" href="upgrade-to-pro.html">
-      Get more form examples
-  </a>
-					</div>
-					<div class="row">
-						<div class="col-12 col-lg-6">
-							<div class="card">
-								<div class="card-header">
-									<h5 class="card-title mb-0">Input</h5>
-								</div>
-								<div class="card-body">
-									<input type="text" class="form-control" placeholder="Input">
-								</div>
-							</div>
+	<h1 class="h3 d-inline align-middle">Forms</h1>
+</div>
+<div class="row">
+	<div class="col-12 col-lg-6">
+		<div class="card">
+			<div class="card-header">
+				<h5 class="card-title mb-0">Input</h5>
+			</div>
+			<div class="card-body">
+				<input type="text" class="form-control" placeholder="Input">
+			</div>
+		</div>
 
-							<div class="card">
-								<div class="card-header">
-									<h5 class="card-title mb-0">Textarea</h5>
-								</div>
-								<div class="card-body">
-									<textarea class="form-control" rows="2" placeholder="Textarea"></textarea>
-								</div>
-							</div>
+		<div class="card">
+			<div class="card-header">
+				<h5 class="card-title mb-0">Textarea</h5>
+			</div>
+			<div class="card-body">
+				<textarea class="form-control" rows="2" placeholder="Textarea"></textarea>
+			</div>
+		</div>
 
-							<div class="card">
-								<div class="card-header">
-									<h5 class="card-title mb-0">Checkboxes</h5>
-								</div>
-								<div class="card-body">
-									<div>
-										<label class="form-check">
+		<div class="card">
+			<div class="card-header">
+				<h5 class="card-title mb-0">Checkboxes</h5>
+			</div>
+			<div class="card-body">
+				<div>
+					<label class="form-check">
             <input class="form-check-input" type="checkbox" value="">
             <span class="form-check-label">
               Option one is this and that&mdash;be sure to include why it's great

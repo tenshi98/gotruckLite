@@ -7,7 +7,7 @@
  * con valores por defecto para evitar errores.
  */
 class user {
-    
+
     // Propiedades accedidas desde UserAuth
     public $id;
     public $name;
@@ -18,9 +18,9 @@ class user {
 
     public function __construct() {
         // Inicializar con valores válidos por si acaso
-        $this->id = 1;
-        $this->name = 'MockName';
-        $this->lastn = 'MockLastn';
+        $this->id     = 1;
+        $this->name   = 'MockName';
+        $this->lastn  = 'MockLastn';
         $this->lastnm = 'MockLastnm';
         $this->status = 'A'; // 'A' de Activo
 
